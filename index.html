@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buddy | Your Personal Counselor</title>
+  <meta name="description" content="Buddy is your empathetic AI companion and counselor — a safe space to talk, get practical guidance, and strengthen your mental well-being." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated background particles -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- App Shell -->
+  <div id="app">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-wrap">
+          <div class="logo-orb"></div>
+          <span class="logo-text">Buddy</span>
+        </div>
+        <button id="sidebar-toggle" class="icon-btn" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Mood Tracker -->
+      <div class="sidebar-section mood-tracker" id="mood-panel">
+        <h3 class="sidebar-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          Mood Tracker
+        </h3>
+        <div class="mood-display" id="mood-display">
+          <div class="mood-score-ring">
+            <svg class="mood-ring-svg" viewBox="0 0 100 100">
+              <circle class="ring-bg" cx="50" cy="50" r="42"/>
+              <circle class="ring-fill" id="mood-ring-fill" cx="50" cy="50" r="42"
+                stroke-dasharray="263" stroke-dashoffset="263"/>
+            </svg>
+            <div class="mood-score-center">
+              <span id="mood-score-num">–</span>
+              <span class="mood-score-label">/10</span>
+            </div>
+          </div>
+          <p class="mood-status" id="mood-status">Not yet tracked</p>
+        </div>
+        <div class="mood-history" id="mood-history"></div>
+      </div>
+
+      <!-- Session Info -->
+      <div class="sidebar-section session-info">
+        <h3 class="sidebar-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Session
+        </h3>
+        <div class="session-stats">
+          <div class="stat-item">
+            <span class="stat-value" id="stat-messages">0</span>
+            <span class="stat-label">Messages</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="stat-time">0m</span>
+            <span class="stat-label">Duration</span>
+          </div>
+          <div class="stat-item" style="display:none">
+            <span class="stat-value" id="stat-mode">–</span>
+            <span class="stat-label">Mode</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolkit -->
+      <div class="sidebar-section toolkit">
+        <h3 class="sidebar-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>
+          Quick Tools
+        </h3>
+        <button class="tool-btn" id="tool-grounding" aria-label="Grounding exercise">
+          <span class="tool-icon">🧘</span>
+          <span>Grounding 5-4-3-2-1</span>
+        </button>
+        <button class="tool-btn" id="tool-reframe" aria-label="Perspective shift">
+          <span class="tool-icon">🔄</span>
+          <span>Perspective Shift</span>
+        </button>
+        <button class="tool-btn" id="tool-checkin" aria-label="Mood check-in">
+          <span class="tool-icon">💬</span>
+          <span>Mood Check-in</span>
+        </button>
+        <button class="tool-btn" id="tool-breathe" aria-label="Breathing exercise">
+          <span class="tool-icon">💨</span>
+          <span>Breathing Exercise</span>
+        </button>
+      </div>
+
+      <!-- Clear Chat -->
+      <div class="sidebar-footer">
+        <button class="clear-btn" id="clear-chat-btn" aria-label="Clear chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Clear Chat
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main id="main" class="main">
+
+      <!-- Top Bar -->
+      <header class="chat-header">
+        <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="header-identity">
+          <div class="bb-avatar-wrap">
+            <div class="bb-avatar-ring"></div>
+            <div class="bb-avatar" id="bb-avatar">B</div>
+            <div class="bb-status-dot"></div>
+          </div>
+          <div class="header-text">
+            <h1 class="header-name">Buddy</h1>
+            <p class="header-subtitle" id="header-subtitle">Always here for you · Online</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="api-key-wrap" id="api-key-wrap">
+            <input type="password" id="api-key-input" class="api-key-input" placeholder="Enter Gemini API Key…" aria-label="Gemini API Key" />
+            <button class="icon-btn save-key-btn" id="save-key-btn" aria-label="Save API key">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <button class="icon-btn key-toggle-btn" id="key-toggle-btn" aria-label="API key settings" title="API Key Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages Area -->
+      <section class="messages-wrap" id="messages-wrap" aria-live="polite" aria-label="Chat messages">
+        <div class="messages" id="messages">
+
+          <!-- Welcome Message -->
+          <div class="message bb-message welcome-message" id="welcome-msg">
+            <div class="msg-avatar">
+              <div class="bb-avatar-mini">B</div>
+            </div>
+            <div class="msg-bubble">
+              <div class="msg-header">
+                <span class="msg-sender">Buddy</span>
+                <span class="msg-time" id="welcome-time"></span>
+              </div>
+              <div class="msg-content">
+                <p>Hey, I'm really glad you're here. 👋</p>
+                <p>I'm your personal counselor — think of me as your buddy who's always got your back. This is a safe space where you can talk about anything: school stress, coding problems, life struggles, or just how your day went.</p>
+                <p>I'm here to listen first, then help. So… <strong>how are you feeling right now?</strong> Or if you'd rather just dive into something specific, go ahead — I'm all ears.</p>
+              </div>
+              <div class="msg-footer">
+                <div class="mood-prompt">
+                  <span>Quick check: energy level today?</span>
+                  <div class="quick-mood-btns">
+                    <button class="qmood-btn" data-mood="2" aria-label="Low energy">😴 Low</button>
+                    <button class="qmood-btn" data-mood="5" aria-label="Medium energy">😐 Okay</button>
+                    <button class="qmood-btn" data-mood="8" aria-label="Good energy">😊 Good</button>
+                    <button class="qmood-btn" data-mood="10" aria-label="High energy">🔥 Amazing</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typing Indicator — inline inside the chat -->
+          <div class="message bb-message typing-indicator" id="typing-indicator" hidden>
+            <div class="msg-avatar">
+              <div class="bb-avatar-mini">B</div>
+            </div>
+            <div class="typing-bubble">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- Input Area -->
+      <footer class="input-area">
+        <div class="input-wrap">
+          <textarea
+            id="chat-input"
+            class="chat-input"
+            placeholder="Talk to me… I'm listening"
+            rows="1"
+            aria-label="Chat input"
+            autocomplete="off"
+            spellcheck="true"
+          ></textarea>
+          <div class="input-actions">
+            <button class="mic-btn" id="mic-btn" aria-label="Voice input" title="Hold to speak">
+              <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+              <span class="mic-ripple"></span>
+            </button>
+            <button class="send-btn" id="send-btn" aria-label="Send message" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="input-hint">Buddy uses AI · Not a substitute for professional mental health care · 🎤 Click mic to speak</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Breathing Modal -->
+  <div id="breathe-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="breathe-title">
+    <div class="modal-overlay"></div>
+    <div class="modal-card">
+      <button class="modal-close" id="breathe-close" aria-label="Close breathing exercise">&times;</button>
+      <h2 id="breathe-title">Box Breathing</h2>
+      <p class="modal-subtitle">Follow the circle. Breathe in sync.</p>
+      <div class="breathe-circle-wrap">
+        <div class="breathe-circle" id="breathe-circle">
+          <span id="breathe-phase">Ready</span>
+        </div>
+      </div>
+      <p class="breathe-count" id="breathe-count">Press Start</p>
+      <div class="modal-actions">
+        <button class="primary-btn" id="breathe-start">Start</button>
+        <button class="ghost-btn" id="breathe-stop" disabled>Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
